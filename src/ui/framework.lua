@@ -130,20 +130,25 @@ end
 
 -- Create main interface structure
 function UIFramework:CreateMainInterface(): ()
-    -- Create ScreenGui
-    self.screenGui = Instance.new("ScreenGui")
-    self.screenGui.Name = "GKToolsUI"
-    self.screenGui.ResetOnSpawn = false
-    self.screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    
-    -- Parent to appropriate location
-    local success = pcall(function()
-        self.screenGui.Parent = game:GetService("CoreGui")
-    end)
-    
-    if not success then
-        self.screenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-    end
+	-- Create ScreenGui
+	self.screenGui = Instance.new("ScreenGui")
+	self.screenGui.Name = "GKToolsUI"
+	self.screenGui.ResetOnSpawn = false
+	self.screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	-- Parent to appropriate location
+	local Players = game:GetService("Players")
+	local player = Players.LocalPlayer
+
+	local success = pcall(function()
+		self.screenGui.Parent = game:GetService("CoreGui")
+	end)
+
+	if not success or not self.screenGui.Parent then
+		local playerGui = player:WaitForChild("PlayerGui")
+		self.screenGui.Parent = playerGui
+	end
+end
     
     -- Create main window
     self.mainWindow = self:CreateWindow({
@@ -166,7 +171,10 @@ function UIFramework:CreateMainInterface(): ()
 end
 
 -- Create window component
+-- Create main window
 function UIFramework:CreateWindow(props: {[string]: any}): Frame
+    assert(self.screenGui, "Cannot create window: ScreenGui is nil")
+
     local window = Instance.new("Frame")
     window.Name = "MainWindow"
     window.Size = props.size or UDim2.new(0, 800, 0, 600)
@@ -174,13 +182,11 @@ function UIFramework:CreateWindow(props: {[string]: any}): Frame
     window.BackgroundColor3 = self.theme.colors.surface
     window.BorderSizePixel = 0
     window.Parent = self.screenGui
-    
-    -- Add corner rounding
+
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, self.theme.sizes.borderRadius)
     corner.Parent = window
-    
-    -- Add drop shadow
+
     local shadow = Instance.new("ImageLabel")
     shadow.Name = "Shadow"
     shadow.Size = UDim2.new(1, 20, 1, 20)
@@ -191,7 +197,7 @@ function UIFramework:CreateWindow(props: {[string]: any}): Frame
     shadow.ImageTransparency = 0.8
     shadow.ZIndex = window.ZIndex - 1
     shadow.Parent = window
-    
+
     return window
 end
 
