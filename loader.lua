@@ -55,15 +55,16 @@ function GKTools:LoadModule(moduleName)
         error("Failed to load module: " .. moduleName)
     end
     
-    local sandbox = {
-        print = print, warn = warn, error = error, type = type, typeof = typeof,
-        pairs = pairs, ipairs = ipairs, next = next, getmetatable = getmetatable,
-        setmetatable = setmetatable, rawget = rawget, rawset = rawset,
-        tonumber = tonumber, tostring = tostring, string = string, table = table,
-        math = math, coroutine = coroutine, game = game, workspace = workspace,
-        script = script, getrawmetatable = getrawmetatable, setrawmetatable = setrawmetatable,
-        getfenv = getfenv, setfenv = setfenv, loadstring = loadstring, GKTools = self
-    }
+
+    -- Dynamic module environment
+    local parentEnvironment = getfenv()
+
+    local sandbox = setmetatable({
+        GKTools = self
+    }, {
+        __index = parentEnvironment
+    })
+
     
     local compiledModule, compileError = loadstring(moduleSource)
     if not compiledModule then
